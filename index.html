@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#B71C1C"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Saúde Diária"/>
+  <title>Saúde Diária - Monitoramento Completo</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:      #B71C1C;
+      --red-l:    #EF5350;
+      --blue:     #1565C0;
+      --blue-l:   #42A5F5;
+      --green:    #2E7D32;
+      --orange:   #E65100;
+      --bg:       #F8F9FA;
+      --card:     #FFFFFF;
+      --text:     #1A1A2E;
+      --sub:      #6B7280;
+      --border:   #E5E7EB;
+      --radius:   16px;
+      --shadow:   0 2px 12px rgba(0,0,0,.08);
+    }
+
+    html, body { height: 100%; font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); }
+
+    .tela { display: none; flex-direction: column; height: 100vh; overflow: hidden; }
+    .tela.ativa { display: flex; }
+
+    .header {
+      background: linear-gradient(135deg, var(--red) 0%, #D32F2F 100%);
+      padding: 20px 20px 28px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .header-inserir { text-align: center; }
+    .header h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+    .header p  { font-size: 14px; font-weight: 600; opacity: .85; margin-top: 2px; }
+    .header-nav { display: flex; align-items: center; justify-content: space-between; }
+    .btn-voltar { background: rgba(255,255,255,.2); border: none; color: #fff;
+                  font-family: inherit; font-size: 14px; font-weight: 700;
+                  padding: 8px 14px; border-radius: 20px; cursor: pointer; }
+
+    .scroll { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 32px; }
+    .scroll::-webkit-scrollbar { width: 0; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-titulo {
+      font-size: 15px; font-weight: 800; color: var(--text);
+      display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
+    .card-titulo span { font-size: 20px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+    .campo { margin-bottom: 10px; }
+    .campo label { font-size: 12px; font-weight: 700; color: var(--sub);
+                   text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 4px; }
+    .campo input, .campo textarea {
+      width: 100%; padding: 12px 14px; border: 2px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 15px; color: var(--text);
+      background: #FAFAFA; outline: none; transition: border-color .2s;
+    }
+    .campo input:focus, .campo textarea:focus { border-color: var(--red-l); background: #fff; }
+    .campo input[type="date"], .campo input[type="time"] { color-scheme: light; cursor: pointer; }
+    .campo textarea { resize: none; height: 70px; }
+
+    .btn-agora {
+      width: 100%; padding: 9px; border: 2px dashed var(--border);
+      border-radius: 10px; background: none; color: var(--sub);
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; margin-top: 4px; transition: all .2s;
+    }
+    .btn-agora:active { border-color: var(--red-l); color: var(--red); }
+
+    .ref { font-size: 12px; color: var(--sub); margin-bottom: 10px; font-weight: 600; }
+
+    .momentos { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-momento {
+      flex: 1; padding: 9px 4px; border: 2px solid var(--border);
+      border-radius: 10px; background: #fff; font-family: inherit;
+      font-size: 12px; font-weight: 700; color: var(--sub); cursor: pointer; transition: all .2s;
+    }
+    .btn-momento.ativo { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .btn-salvar {
+      width: 100%; padding: 16px; background: var(--red);
+      border: none; border-radius: var(--radius); color: #fff;
+      font-family: inherit; font-size: 16px; font-weight: 800;
+      cursor: pointer; margin-bottom: 10px; transition: opacity .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-salvar:active { opacity: .85; }
+    .btn-relatorio {
+      width: 100%; padding: 15px; background: #EBF5FB;
+      border: 2px solid var(--blue); border-radius: var(--radius); color: var(--blue);
+      font-family: inherit; font-size: 16px; font-weight: 800;
+      cursor: pointer; transition: opacity .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-relatorio:active { opacity: .8; }
+    .btn-excel {
+      width: 100%; padding: 13px; background: #E8F5E9;
+      border: 2px solid var(--green); border-radius: var(--radius); color: var(--green);
+      font-family: inherit; font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: opacity .2s; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-excel:active { opacity: .8; }
+
+    .stats-grid { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 10px; 
+      margin-bottom: 20px; 
+    }
+    .stat-card {
+      background: var(--card); 
+      border-radius: var(--radius); 
+      padding: 10px;
+      text-align: center; 
+      box-shadow: var(--shadow); 
+      border-top: 3px solid;
+    }
+    .stat-card.temp { border-color: #E65100; }
+    .stat-card.spo2 { border-color: #1565C0; }
+    .stat-card.peso { border-color: #2E7D32; }
+    .stat-icone { font-size: 22px; margin-bottom: 4px; }
+    .stat-valor { font-size: 16px; font-weight: 900; color: var(--text); }
+    .stat-label { font-size: 10px; color: var(--sub); font-weight: 700; margin-top: 2px; }
+
+    .sec-titulo { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+    .registro {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      margin-bottom: 12px; box-shadow: var(--shadow);
+      border-left: 4px solid var(--red);
+    }
+    .reg-data { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .reg-linha { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; align-items: baseline; }
+    .reg-item { font-size: 13px; background: #f1f5f9; padding: 4px 8px; border-radius: 20px; font-weight: 600; }
+    .reg-valor { font-size: 14px; color: var(--text); font-weight: 700; margin-right: 6px; }
+    .reg-classif { font-size: 12px; font-weight: 700; }
+    .reg-obs { font-size: 13px; color: var(--sub); margin-top: 8px; font-style: italic; border-top: 1px solid var(--border); padding-top: 6px; }
+    .vazio { text-align: center; color: var(--sub); padding: 30px 0; font-size: 15px; line-height: 1.6; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #1A1A2E; color: #fff; padding: 12px 24px; border-radius: 24px;
+      font-size: 14px; font-weight: 700; z-index: 999; transition: transform .3s ease;
+      white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ TELA INSERIR ══════════ -->
+<div id="telaInserir" class="tela ativa">
+  <div class="header header-inserir">
+    <h1>Saúde Diária</h1>
+    <p>Monitoramento Completo</p>
+  </div>
+
+  <div class="scroll">
+
+    <!-- Data/hora editável -->
+    <div class="card">
+      <div class="card-titulo"><span>🕐</span> Data e Hora da Medição</div>
+      <div class="row-2">
+        <div class="campo">
+          <label>Data</label>
+          <input id="inpData" type="date"/>
+        </div>
+        <div class="campo">
+          <label>Hora</label>
+          <input id="inpHora" type="time"/>
+        </div>
+      </div>
+      <button class="btn-agora" onclick="usarAgora()">🕐 Usar data e hora atuais</button>
+    </div>
+
+    <!-- Pressão -->
+    <div class="card">
+      <div class="card-titulo"><span>❤️</span> Pressão Arterial</div>
+      <div class="row-2">
+        <div class="campo">
+          <label>Sistólica (mmHg)</label>
+          <input id="sistolica" type="number" step="1" placeholder="Ex: 120"/>
+        </div>
+        <div class="campo">
+          <label>Diastólica (mmHg)</label>
+          <input id="diastolica" type="number" step="1" placeholder="Ex: 80"/>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Pulso (bpm) — opcional</label>
+        <input id="pulso" type="number" placeholder="Ex: 72"/>
+      </div>
+    </div>
+
+    <!-- Glicemia -->
+    <div class="card">
+      <div class="card-titulo"><span>💧</span> Glicemia (Diabetes)</div>
+      <p class="ref">Jejum &lt; 100  |  Pós-refeição &lt; 140 (mg/dL)</p>
+      <div class="campo">
+        <label>Glicemia (mg/dL)</label>
+        <input id="glicemia" type="number" placeholder="Ex: 95"/>
+      </div>
+      <div class="campo">
+        <label>Momento da Medição</label>
+        <div class="momentos">
+          <button class="btn-momento ativo" onclick="setMomento(this,'Jejum')">Jejum</button>
+          <button class="btn-momento" onclick="setMomento(this,'Pós-refeição')">Pós-refeição</button>
+          <button class="btn-momento" onclick="setMomento(this,'Outro')">Outro</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOVOS: Temperatura, SpO2 e Peso -->
+    <div class="card">
+      <div class="card-titulo"><span>🩺</span> Outros Sinais</div>
+      <div class="row-3">
+        <div class="campo">
+          <label>🌡️ Temperatura (°C)</label>
+          <input id="temperatura" type="number" step="0.1" placeholder="Ex: 36.5"/>
+        </div>
+        <div class="campo">
+          <label>🫁 SpO₂ (%)</label>
+          <input id="spo2" type="number" step="1" placeholder="Ex: 98"/>
+        </div>
+        <div class="campo">
+          <label>⚖️ Peso (kg)</label>
+          <input id="peso" type="number" step="0.1" placeholder="Ex: 70.5"/>
+        </div>
+      </div>
+      <div class="ref">SpO₂ normal ≥ 95% | Temperatura normal ~36°C a 37.5°C</div>
+    </div>
+
+    <!-- Observações -->
+    <div class="card">
+      <div class="card-titulo"><span>📝</span> Observações</div>
+      <div class="campo">
+        <textarea id="observacoes" placeholder="Sintomas, medicamentos, anotações..."></textarea>
+      </div>
+    </div>
+
+    <!-- Botões -->
+    <button class="btn-salvar" onclick="salvar()">💾 Salvar Registro</button>
+    <button class="btn-relatorio" onclick="irPara('telaRelatorio')">📊 Ver Relatório</button>
+
+  </div>
+</div>
+
+<!-- ══════════ TELA RELATÓRIO ══════════ -->
+<div id="telaRelatorio" class="tela">
+  <div class="header">
+    <div class="header-nav">
+      <button class="btn-voltar" onclick="irPara('telaInserir')">← Voltar</button>
+      <h1 style="font-size:20px;font-weight:900;">Relatório</h1>
+      <div style="width:70px;"></div>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <!-- Cards de resumo atualizados -->
+    <div class="stats-grid">
+      <div class="stat-card temp">
+        <div class="stat-icone">🌡️</div>
+        <div class="stat-valor" id="statTemp">--</div>
+        <div class="stat-label">Última Temp.</div>
+      </div>
+      <div class="stat-card spo2">
+        <div class="stat-icone">🫁</div>
+        <div class="stat-valor" id="statSpO2">--</div>
+        <div class="stat-label">Última SpO₂</div>
+      </div>
+      <div class="stat-card peso">
+        <div class="stat-icone">⚖️</div>
+        <div class="stat-valor" id="statPeso">--</div>
+        <div class="stat-label">Último Peso</div>
+      </div>
+    </div>
+
+    <button class="btn-excel" onclick="exportarExcel()">📥 Exportar para Excel</button>
+    <div class="sec-titulo">Histórico Completo</div>
+    <div id="listaRegistros"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let momento = 'Jejum';
+
+  // ── Preenche data/hora com o valor atual ─────────────────
+  function usarAgora() {
+    const agora = new Date();
+    document.getElementById('inpData').value = agora.toISOString().split('T')[0];
+    document.getElementById('inpHora').value =
+      String(agora.getHours()).padStart(2,'0') + ':' +
+      String(agora.getMinutes()).padStart(2,'0');
+  }
+  usarAgora();
+
+  // ── Navegação ────────────────────────────────────────────
+  function irPara(id) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+    if (id === 'telaRelatorio') carregarRelatorio();
+  }
+
+  // ── Momento ──────────────────────────────────────────────
+  function setMomento(btn, val) {
+    document.querySelectorAll('.btn-momento').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    momento = val;
+  }
+
+  // ── Classificações (Pressão e Glicemia) ──────────────────
+  function classificarPressao(s, d) {
+    if (s < 120 && d < 80)  return { texto: 'Normal',             cor: '#2E7D32' };
+    if (s < 130 && d < 80)  return { texto: 'Elevada',            cor: '#E65100' };
+    if (s < 140 || d < 90)  return { texto: 'Hipertensão Grau 1', cor: '#E65100' };
+    if (s < 180 || d < 120) return { texto: 'Hipertensão Grau 2', cor: '#B71C1C' };
+    return                         { texto: 'Crise Hipertensiva', cor: '#B71C1C' };
+  }
+
+  function classificarGlicemia(v, mom) {
+    if (mom === 'Jejum') {
+      if (v < 100) return { texto: 'Normal',       cor: '#2E7D32' };
+      if (v < 126) return { texto: 'Pré-diabetes', cor: '#E65100' };
+      return               { texto: 'Diabetes',    cor: '#B71C1C' };
+    } else {
+      if (v < 140) return { texto: 'Normal',       cor: '#2E7D32' };
+      if (v < 200) return { texto: 'Pré-diabetes', cor: '#E65100' };
+      return               { texto: 'Diabetes',    cor: '#B71C1C' };
+    }
+  }
+
+  // Funções auxiliares para alerta de valores (opcional)
+  function interpretarTemperatura(temp) {
+    if (temp < 35) return '⚠️ Hipotermia';
+    if (temp < 36) return 'Abaixo do normal';
+    if (temp <= 37.5) return 'Normal';
+    if (temp < 39) return 'Febre';
+    return 'Febre Alta';
+  }
+
+  function interpretarSpO2(spo2) {
+    if (spo2 >= 95) return 'Normal';
+    if (spo2 >= 91) return 'Atenção: Hipoxemia leve';
+    return 'Crítico: Hipoxemia severa';
+  }
+
+  // ── Toast ────────────────────────────────────────────────
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── Salvar (agora com Temperatura, SpO2, Peso) ───────────
+  function salvar() {
+    const s   = document.getElementById('sistolica').value.trim();
+    const d   = document.getElementById('diastolica').value.trim();
+    const p   = document.getElementById('pulso').value.trim();
+    const g   = document.getElementById('glicemia').value.trim();
+    const temp = document.getElementById('temperatura').value.trim();
+    const spo2 = document.getElementById('spo2').value.trim();
+    const peso = document.getElementById('peso').value.trim();
+    const obs = document.getElementById('observacoes').value.trim();
+    const dataVal = document.getElementById('inpData').value;
+    const horaVal = document.getElementById('inpHora').value;
+
+    // Validação: pelo menos um dos principais sinais
+    if (!s && !g && !temp && !spo2 && !peso) { 
+      mostrarToast('⚠️ Informe pelo menos uma medição (Pressão, Glicemia, Temperatura, SpO₂ ou Peso)'); 
+      return; 
+    }
+    if (!dataVal)  { mostrarToast('⚠️ Informe a data'); return; }
+    if (!horaVal)  { mostrarToast('⚠️ Informe a hora'); return; }
+
+    // Converte data de aaaa-mm-dd para dd/mm/aaaa
+    const [ano, mes, dia] = dataVal.split('-');
+    const dataFormatada = `${dia}/${mes}/${ano}`;
+
+    const registro = {
+      id:   Date.now().toString(),
+      data: dataFormatada,
+      hora: horaVal,
+      pressao: {
+        sistolica:  s || null,
+        diastolica: d || null,
+        pulso:      p || null,
+        classif:    s && d ? classificarPressao(+s, +d) : null,
+      },
+      glicemia: {
+        valor:   g || null,
+        momento,
+        classif: g ? classificarGlicemia(+g, momento) : null,
+      },
+      temperatura: temp ? parseFloat(temp) : null,
+      spo2: spo2 ? parseInt(spo2) : null,
+      peso: peso ? parseFloat(peso) : null,
+      observacoes: obs,
+    };
+
+    const lista = JSON.parse(localStorage.getItem('registros') || '[]');
+    lista.unshift(registro);
+    localStorage.setItem('registros', JSON.stringify(lista));
+
+    // Limpa apenas os campos que não são data/hora
+    ['sistolica','diastolica','pulso','glicemia','temperatura','spo2','peso','observacoes'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    
+    // Reset do momento da glicemia
+    document.querySelectorAll('.btn-momento').forEach((b,i) => {
+      b.classList.toggle('ativo', i === 0);
+    });
+    momento = 'Jejum';
+    
+    // Restaura data/hora atual após salvar
+    usarAgora(); 
+
+    mostrarToast('✅ Registro salvo com sucesso!');
+  }
+
+  // ── Relatório (exibe todos os campos) ───────────────────
+  function carregarRelatorio() {
+    const lista = JSON.parse(localStorage.getItem('registros') || '[]');
+    const container = document.getElementById('listaRegistros');
+
+    if (lista.length > 0) {
+      const u = lista[0];
+      document.getElementById('statTemp').textContent = u.temperatura ? `${u.temperatura} °C` : '--';
+      document.getElementById('statSpO2').textContent = u.spo2 ? `${u.spo2} %` : '--';
+      document.getElementById('statPeso').textContent = u.peso ? `${u.peso} kg` : '--';
+    } else {
+      document.getElementById('statTemp').textContent = '--';
+      document.getElementById('statSpO2').textContent = '--';
+      document.getElementById('statPeso').textContent = '--';
+    }
+
+    if (lista.length === 0) {
+      container.innerHTML = `<div class="vazio">Nenhum registro ainda.<br>Volte e adicione sua primeira medição! 📋</div>`;
+      return;
+    }
+
+    container.innerHTML = lista.map(reg => {
+      let html = `<div class="registro">
+        <div class="reg-data">📅 ${reg.data}  🕐 ${reg.hora}</div>`;
+      
+      // Pressão
+      if (reg.pressao.sistolica) {
+        const pulsoTxt = reg.pressao.pulso ? ` | Pulso: ${reg.pressao.pulso} bpm` : '';
+        html += `<div class="reg-linha">
+                  <span class="reg-item">❤️ Pressão: ${reg.pressao.sistolica}/${reg.pressao.diastolica} mmHg${pulsoTxt}</span>
+                  <span class="reg-classif" style="color:${reg.pressao.classif.cor}">→ ${reg.pressao.classif.texto}</span>
+                </div>`;
+      }
+
+      // Glicemia
+      if (reg.glicemia.valor) {
+        html += `<div class="reg-linha">
+                  <span class="reg-item">💧 Glicemia: ${reg.glicemia.valor} mg/dL (${reg.glicemia.momento})</span>
+                  <span class="reg-classif" style="color:${reg.glicemia.classif.cor}">→ ${reg.glicemia.classif.texto}</span>
+                </div>`;
+      }
+
+      // Novos campos
+      if (reg.temperatura) {
+        const tempClass = interpretarTemperatura(reg.temperatura);
+        html += `<div class="reg-linha"><span class="reg-item">🌡️ Temperatura: ${reg.temperatura} °C</span> <span class="reg-classif" style="color:#E65100">→ ${tempClass}</span></div>`;
+      }
+      if (reg.spo2) {
+        const spo2Class = interpretarSpO2(reg.spo2);
+        const corSpo2 = reg.spo2 >= 95 ? '#2E7D32' : (reg.spo2 >= 91 ? '#E65100' : '#B71C1C');
+        html += `<div class="reg-linha"><span class="reg-item">🫁 SpO₂: ${reg.spo2} %</span> <span class="reg-classif" style="color:${corSpo2}">→ ${spo2Class}</span></div>`;
+      }
+      if (reg.peso) {
+        html += `<div class="reg-linha"><span class="reg-item">⚖️ Peso: ${reg.peso} kg</span></div>`;
+      }
+
+      if (reg.observacoes) {
+        html += `<div class="reg-obs">📝 ${reg.observacoes}</div>`;
+      }
+
+      return html + '</div>';
+    }).join('');
+  }
+
+  // ── Exportar Excel (adiciona colunas de Temperatura, SpO2, Peso) ──
+  function exportarExcel() {
+    const lista = JSON.parse(localStorage.getItem('registros') || '[]');
+    if (lista.length === 0) { mostrarToast('⚠️ Nenhum registro para exportar'); return; }
+
+    // Cabeçalho CSV atualizado
+    const linhas = [
+      ['Data', 'Hora', 
+       'Sistólica', 'Diastólica', 'Pulso', 'Classif. Pressão',
+       'Glicemia', 'Momento Glicemia', 'Classif. Glicemia',
+       'Temperatura (°C)', 'SpO₂ (%)', 'Peso (kg)',
+       'Observações']
+    ];
+
+    lista.forEach(r => {
+      linhas.push([
+        r.data, r.hora,
+        r.pressao.sistolica  || '',
+        r.pressao.diastolica || '',
+        r.pressao.pulso      || '',
+        r.pressao.classif    ? r.pressao.classif.texto : '',
+        r.glicemia.valor     || '',
+        r.glicemia.valor     ? r.glicemia.momento : '',
+        r.glicemia.classif   ? r.glicemia.classif.texto : '',
+        r.temperatura        || '',
+        r.spo2               || '',
+        r.peso               || '',
+        r.observacoes        || '',
+      ]);
+    });
+
+    // Gera CSV com BOM para UTF-8
+    const bom = '\uFEFF';
+    const csv = bom + linhas.map(l =>
+      l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')
+    ).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const hoje = new Date().toLocaleDateString('pt-BR').replace(/\//g,'-');
+    link.href     = url;
+    link.download = `saude_completa_${hoje}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    mostrarToast('✅ Arquivo exportado com sucesso!');
+  }
+
+  // Registro do Service Worker (caso queira manter o modo offline)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(e => console.log("SW error:", e));
+  }
+</script>
+</body>
+</html>
